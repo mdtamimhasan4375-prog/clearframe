@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account — ClearFrame</title><meta name="description" content="Your ClearFrame orders, wishlist, saved looks, prescriptions, appointments and ClearPoints.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap"><div id="dash-root"></div></main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const root=document.getElementById('dash-root');
+  if(!session){
+    root.innerHTML='<div class="empty"><div class="big">👋</div><h2>Sign in to your ClearFrame account</h2><p>Track orders, revisit saved try-on looks and spend your ClearPoints.</p><br><a class="btn" href="login.html">Sign in</a> <a class="btn ghost" href="signup.html">Create free account</a></div>';
+    return;
+  }
+  const em=session.email;
+  const orders=store.get('orders_'+em,[]), looks=store.get('looks_'+em,[]),
+        rxs=store.get('prescriptions_'+em,[]), appts=store.get('appointments_'+em,[]),
+        htOrders=store.get('hometry_orders_'+em,[]), points=store.get('points_'+em,0),
+        pd=store.get('pd_'+em,null);
+  let tab=new URLSearchParams(location.search).get('tab')||'overview';
+  const TABS=[['overview','Overview'],['orders','Orders'],['wishlist','Wishlist'],['looks','Saved looks'],['rx','Prescriptions'],['appts','Appointments'],['hometry','Home try-on'],['settings','Settings']];
+  function statusTimeline(o){
+    const steps=['Order placed','Lenses being made','Quality check & dispatch','Out for delivery','Delivered — 30-day trial'];
+    return '<ul class="timeline">'+steps.map((s,i)=>'<li class="'+(i<o.status?'done':'')+'">'+s+'</li>').join('')+'</ul>';
+  }
+  function content(){
+    if(tab==='overview'){
+      return '<div class="stat-grid">'
+      +'<div class="stat"><b>'+orders.length+'</b><span>Orders placed</span></div>'
+      +'<div class="stat"><b>'+points+'</b><span>ClearPoints ('+money(points/20)+' value)</span></div>'
+      +'<div class="stat"><b>'+wishlist.length+'</b><span>Frames wishlisted</span></div>'
+      +'<div class="stat"><b>'+(pd?pd+'mm':'—')+'</b><span>Saved PD</span></div></div>'
+      +'<div class="panel"><h3>ClearPoints progress</h3><p class="meta" style="margin:8px 0">'+points+' / 500 points to a free frame</p>'
+      +'<div style="background:var(--line);border-radius:99px;height:14px;overflow:hidden"><div style="background:linear-gradient(90deg,var(--teal2),var(--accent));height:100%;width:'+Math.min(100,points/5)+'%"></div></div>'
+      +'<p class="meta" style="margin-top:10px">Earn 1 point per $1 · double points on sunglasses · 500 points = any frame free.</p></div>'
+      +(orders.length?'<div class="panel" style="margin-top:20px"><h3>Latest order '+orders[0].id+'</h3>'+statusTimeline(orders[0])+'</div>'
+        :'<div class="panel" style="margin-top:20px"><h3>No orders yet</h3><p class="meta">Your first pair is waiting — remember code CLEAR15 for 15% off.</p><br><a class="btn" href="shop.html">Shop frames</a></div>');
+    }
+    if(tab==='orders'){
+      if(!orders.length)return '<div class="empty"><div class="big">📦</div><h3>No orders yet</h3><br><a class="btn" href="shop.html">Shop frames</a></div>';
+      return orders.map(o=>'<div class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><h3>'+o.id+'</h3><span class="pill">'+o.date+'</span></div>'
+        +o.items.map(i=>'<p class="meta" style="margin-top:8px"><b style="color:var(--ink)">'+i.name+'</b> · '+i.color+' · '+i.lens+' · ×'+i.qty+' — '+money(i.price*i.qty)+'<br>Rx: '+i.rx+'</p>').join('')
+        +'<p style="margin-top:10px"><b>Total '+money(o.total)+'</b> <span class="meta">· paid by '+o.method+' · deliver to '+o.addr+'</span></p>'
+        +statusTimeline(o)
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" data-reorder="'+o.id+'">Reorder these frames</button><a class="btn ghost small" href="contact.html">Need help with this order?</a></div></div>').join('');
+    }
+    if(tab==='wishlist'){
+      if(!wishlist.length)return '<div class="empty"><div class="big">♡</div><h3>Your wishlist is empty</h3><p>Tap the heart on any frame to save it here.</p><br><a class="btn" href="shop.html">Browse frames</a></div>';
+      return '<div class="grid">'+wishlist.map(id=>cardHTML(frameById(id))).join('')+'</div>';
+    }
+    if(tab==='looks'){
+      if(!looks.length)return '<div class="empty"><div class="big">◉</div><h3>No saved looks yet</h3><p>Try frames on your face and save the ones you love.</p><br><a class="btn" href="tryon.html">Open try-on studio</a></div>';
+      return '<div class="grid">'+looks.map((l,i)=>{const f=frameById(l.id);return '<div class="card"><div class="ph">'+frameSVG(f,l.color)+'</div><div class="body"><h3>'+l.name+'</h3><div class="meta">'+l.color+' · saved '+l.date+'</div><div class="actions"><a class="btn small teal" href="product.html?id='+l.id+'">Customise</a><button class="btn small ghost" data-del-look="'+i+'">Remove</button></div></div></div>'}).join('')+'</div>';
+    }
+    if(tab==='rx'){
+      let h='<div class="panel" style="margin-bottom:18px"><h3>Saved pupillary distance</h3><p class="meta" style="margin:8px 0">'+(pd?'Your PD is <b>'+pd+'mm</b>.':'No PD saved yet.')+'</p><a class="btn ghost small" href="services.html#pd">Measure / update PD</a></div>';
+      if(!rxs.length)h+='<div class="empty"><div class="big">📋</div><h3>No prescriptions saved</h3><p>Save one from any product page, or book a free eye test.</p><br><a class="btn" href="services.html#eyetest">Book free eye test</a></div>';
+      else h+='<table class="table"><tr><th>Date</th><th>Right eye</th><th>Left eye</th><th>PD</th><th></th></tr>'
+        +rxs.map((r,i)=>'<tr><td>'+r.date+'</td><td>SPH '+(r.sphR||'—')+' CYL '+(r.cylR||'—')+' AX '+(r.axisR||'—')+'</td><td>SPH '+(r.sphL||'—')+' CYL '+(r.cylL||'—')+' AX '+(r.axisL||'—')+'</td><td>'+(r.pd?r.pd+'mm':'—')+'</td><td><button class="linkbtn" data-del-rx="'+i+'">Delete</button></td></tr>').join('')+'</table>';
+      return h;
+    }
+    if(tab==='appts'){
+      if(!appts.length)return '<div class="empty"><div class="big">🗓</div><h3>No appointments</h3><p>Your free eye test is waiting.</p><br><a class="btn" href="services.html#eyetest">Book an eye test</a></div>';
+      return appts.map((a,i)=>'<div class="panel" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><h3>'+a.kind+'</h3><p class="meta">'+a.store+'<br>'+a.date+' at '+a.time+' · '+a.name+' · '+a.phone+'</p></div><button class="btn ghost small" data-cancel-appt="'+i+'">Cancel booking</button></div>').join('');
+    }
+    if(tab==='hometry'){
+      let h='';
+      if(homeTry.length)h+='<div class="panel" style="margin-bottom:18px"><h3>Your current try-on box ('+homeTry.length+'/5)</h3>'
+        +homeTry.map(id=>'<p class="meta" style="margin-top:8px"><b style="color:var(--ink)">'+frameById(id).name+'</b> · '+frameById(id).shape+'</p>').join('')
+        +'<br><a class="btn" href="services.html#hometry">Order this box</a></div>';
+      if(!htOrders.length&&!homeTry.length)h+='<div class="empty"><div class="big">📦</div><h3>No home try-on yet</h3><p>Pick 5 frames and we post them to you free for 7 days.</p><br><a class="btn" href="shop.html">Pick frames</a></div>';
+      h+=htOrders.map(o=>'<div class="panel" style="margin-bottom:14px"><h3>Try-on box · '+o.date+'</h3><p class="meta">'+o.frames.map(id=>frameById(id).name).join(', ')+'</p><p style="margin-top:8px"><span class="pill">'+o.status+'</span></p></div>').join('');
+      return h;
+    }
+    if(tab==='settings'){
+      const user=users().find(u=>u.email===em)||{};
+      return '<div class="panel" style="max-width:560px"><h3 style="margin-bottom:16px">Profile</h3>'
+      +'<div class="field"><label>Name</label><input type="text" id="set-name" value="'+session.name+'"></div>'
+      +'<div class="field"><label>Email</label><input type="email" value="'+em+'" disabled></div>'
+      +'<div class="field"><label>Mobile</label><input type="tel" id="set-phone" value="'+(user.phone||'')+'" placeholder="+880 1XXX-XXXXXX"></div>'
+      +'<label class="meta" style="display:flex;gap:8px;margin-bottom:16px;cursor:pointer"><input type="checkbox" id="set-news" '+(store.get('newsletter',[]).includes(em)?'checked':'')+'> Member offers by email</label>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="set-save">Save changes</button>'
+      +'<button class="btn ghost" id="set-logout">Sign out</button></div></div>';
+    }
+    return '';
+  }
+  function render(){
+    root.innerHTML='<div class="pagehead"><span class="eyebrow">ClearFrame Club</span><h1>Hello, '+session.name.split(' ')[0]+'</h1><p>'+em+' · '+points+' ClearPoints</p></div>'
+      +'<div class="tabs">'+TABS.map(([k,l])=>'<button class="tab '+(tab===k?'on':'')+'" data-tab="'+k+'">'+l+'</button>').join('')+'</div>'
+      +'<div id="dash-content" style="margin-bottom:56px">'+content()+'</div>';
+    root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;history.replaceState(null,'','dashboard.html?tab='+tab);render();});
+    bindCards(root);
+    root.querySelectorAll('[data-reorder]').forEach(b=>b.onclick=()=>{
+      const o=orders.find(x=>x.id===b.dataset.reorder);
+      o.items.forEach(i=>{const ex=cart.find(c=>c.key===i.key);if(ex)ex.qty+=i.qty;else cart.push({...i});});
+      saveAll();toast('Frames added back to your cart');setTimeout(()=>location.href='checkout.html',600);});
+    root.querySelectorAll('[data-del-look]').forEach(b=>b.onclick=()=>{looks.splice(+b.dataset.delLook,1);store.set('looks_'+em,looks);render();toast('Look removed');});
+    root.querySelectorAll('[data-del-rx]').forEach(b=>b.onclick=()=>{rxs.splice(+b.dataset.delRx,1);store.set('prescriptions_'+em,rxs);render();toast('Prescription deleted');});
+    root.querySelectorAll('[data-cancel-appt]').forEach(b=>b.onclick=()=>{appts.splice(+b.dataset.cancelAppt,1);store.set('appointments_'+em,appts);render();toast('Appointment cancelled');});
+    const saveBtn=document.getElementById('set-save');
+    if(saveBtn)saveBtn.onclick=()=>{
+      const name=document.getElementById('set-name').value.trim();
+      if(name.length<2){toast('Please enter your name');return;}
+      const list=users();const u=list.find(x=>x.email===em);
+      if(u){u.name=name;u.phone=document.getElementById('set-phone').value.trim();setUsers(list);}
+      session.name=name;store.set('session',session);
+      const news=store.get('newsletter',[]);
+      const want=document.getElementById('set-news').checked;
+      store.set('newsletter',want?[...new Set([...news,em])]:news.filter(x=>x!==em));
+      toast('Profile saved ✓');render();};
+    const out=document.getElementById('set-logout');
+    if(out)out.onclick=()=>{session=null;store.set('session',null);toast('Signed out — see you soon');setTimeout(()=>location.href='index.html',600);};
+  }
+  render();
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

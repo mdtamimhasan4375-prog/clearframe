@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual try-on studio — ClearFrame</title><meta name="description" content="Try all 30 ClearFrame frames on your own photo or a model, adjust size and position, save your look.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap">
+<div class="pagehead"><span class="eyebrow">Try-on studio</span><h1>See it on your face</h1>
+<p>Upload a selfie (it never leaves your device) or choose a model. Drag the frame into place, fine-tune with the sliders, then save the look or add it straight to your cart.</p></div>
+<div class="tryon-layout">
+<div>
+<div class="stage" id="stage">
+<img class="face" id="face-img" src="images/415829.jpg" alt="Model face for virtual try-on">
+<div class="overlay" id="overlay"></div>
+</div>
+<div class="models" id="models"></div>
+<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+<label class="btn teal" style="cursor:pointer">📸 Use my photo<input type="file" id="upload" accept="image/*" hidden></label>
+<button class="btn ghost" id="reset-pos">Reset position</button>
+</div>
+<p class="meta" style="margin-top:10px">Tip: a straight-on photo with your eyes level works best. Your photo is processed only in this browser tab.</p>
+</div>
+<div class="panel">
+<h3 id="try-name" style="font-size:1.5rem"></h3>
+<p class="meta" id="try-meta"></p>
+<div class="price" id="try-price" style="margin:8px 0"></div>
+<h4 style="margin:16px 0 8px">Colour</h4><div class="swatches" id="try-colors"></div>
+<h4 style="margin:18px 0 8px">Fine-tune fit</h4>
+<div class="slider-row"><span>Size</span><input type="range" id="sl-size" min="34" max="92" value="62"><span id="v-size"></span></div>
+<div class="slider-row"><span>Left / right</span><input type="range" id="sl-x" min="28" max="72" value="50"><span id="v-x"></span></div>
+<div class="slider-row"><span>Up / down</span><input type="range" id="sl-y" min="16" max="58" value="34"><span id="v-y"></span></div>
+<div class="slider-row"><span>Tilt</span><input type="range" id="sl-rot" min="-14" max="14" value="0"><span id="v-rot"></span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+<button class="btn" id="try-add">Add to cart</button>
+<button class="btn ghost" id="try-save">♥ Save this look</button>
+<button class="btn ghost" id="try-home">Home try-on</button>
+<a class="btn ghost" id="try-customise" href="product.html">Customise lenses</a>
+</div>
+<h4 style="margin:20px 0 10px">All 30 frames</h4>
+<div class="framepick" id="framepick"></div>
+</div>
+</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const MODELS=[['415829.jpg','Aisha'],['614810.jpg','Rahim'],['774909.jpg','Nadia'],['2379005.jpg','Tanvir'],['3307758.jpg','Priya'],['1222271.jpg','Arif'],['1681010.jpg','Jamal'],['2381069.jpg','Farhana']];
+  let f=frameById(new URLSearchParams(location.search).get('id'))||FRAMES[0];
+  let color=f.colors[0];
+  const overlay=document.getElementById('overlay'), stage=document.getElementById('stage');
+  const pos={size:62,x:50,y:34,rot:0};
+  function apply(){
+    overlay.style.width=pos.size+'%';overlay.style.left=pos.x+'%';overlay.style.top=pos.y+'%';
+    overlay.style.transform='translate(-50%,-50%) rotate('+pos.rot+'deg)';
+    document.getElementById('v-size').textContent=pos.size+'%';
+    document.getElementById('v-x').textContent=pos.x+'%';
+    document.getElementById('v-y').textContent=pos.y+'%';
+    document.getElementById('v-rot').textContent=pos.rot+'°';
+    document.getElementById('sl-size').value=pos.size;document.getElementById('sl-x').value=pos.x;
+    document.getElementById('sl-y').value=pos.y;document.getElementById('sl-rot').value=pos.rot;
+  }
+  function renderFrame(){
+    overlay.innerHTML=frameSVG(f,color);
+    document.getElementById('try-name').textContent=f.name;
+    document.getElementById('try-meta').textContent=f.shape+' · '+f.type+' · '+f.material+' · '+f.width+'mm · best for '+f.faces.join(', ')+' faces';
+    document.getElementById('try-price').innerHTML='<s>'+money(f.was)+'</s>'+money(f.price)+' <span class="meta">incl. standard lenses</span>';
+    document.getElementById('try-colors').innerHTML=f.colors.map(c=>'<button class="sw '+(c===color?'on':'')+'" style="background:'+COLORS[c]+';width:32px;height:32px" title="'+c+'" data-tc="'+c+'" aria-label="'+c+'"></button>').join('');
+    document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{color=b.dataset.tc;renderFrame();});
+    document.getElementById('try-customise').href='product.html?id='+f.id;
+    document.querySelectorAll('#framepick button').forEach(b=>b.classList.toggle('on',b.dataset.fid===f.id));
+  }
+  document.getElementById('framepick').innerHTML=FRAMES.map(x=>'<button data-fid="'+x.id+'">'+frameSVG(x,x.colors[0])+'<span>'+x.name+'</span><span class="meta">'+money(x.price)+'</span></button>').join('');
+  document.querySelectorAll('#framepick button').forEach(b=>b.onclick=()=>{f=frameById(b.dataset.fid);color=f.colors[0];renderFrame();toast('Now trying '+f.name+' in '+color);});
+  document.getElementById('models').innerHTML=MODELS.map(([img,name],i)=>'<button data-model="'+img+'" class="'+(i===0?'on':'')+'" title="'+name+'"><img src="images/'+img+'" alt="Model '+name+'"></button>').join('');
+  document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{
+    document.getElementById('face-img').src='images/'+b.dataset.model;
+    document.querySelectorAll('[data-model]').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
+  document.getElementById('upload').onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    document.getElementById('face-img').src=URL.createObjectURL(file);
+    document.querySelectorAll('[data-model]').forEach(x=>x.classList.remove('on'));
+    toast('Your photo is loaded — drag the frame onto your eyes');};
+  [['sl-size','size'],['sl-x','x'],['sl-y','y'],['sl-rot','rot']].forEach(([id,k])=>{
+    document.getElementById(id).addEventListener('input',e=>{pos[k]=+e.target.value;apply();});});
+  document.getElementById('reset-pos').onclick=()=>{Object.assign(pos,{size:62,x:50,y:34,rot:0});apply();};
+  let drag=null;
+  overlay.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};overlay.setPointerCapture(e.pointerId);});
+  overlay.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();
+    pos.x=Math.min(78,Math.max(22,drag.px+(e.clientX-drag.x)/r.width*100));
+    pos.y=Math.min(64,Math.max(10,drag.py+(e.clientY-drag.y)/r.height*100));apply();});
+  overlay.addEventListener('pointerup',()=>drag=null);
+  document.getElementById('try-add').onclick=()=>{
+    const key=[f.id,color,'single','1.50',''].join('|');
+    const ex=cart.find(i=>i.key===key);
+    if(ex)ex.qty++;else cart.push({key,id:f.id,name:f.name,shape:f.shape,color,lens:'Single vision · Standard 1.50',rx:'Prescription to send after checkout',price:f.price,qty:1});
+    saveAll();toast(f.name+' ('+color+') added to cart');
+    setTimeout(()=>{if(confirm('Added! Go to checkout, or keep trying frames?'))location.href='checkout.html';},300);};
+  document.getElementById('try-save').onclick=()=>{
+    if(!requireLogin('tryon.html?id='+f.id))return;
+    const looks=store.get('looks_'+session.email,[]);
+    looks.unshift({id:f.id,name:f.name,color,date:new Date().toISOString().slice(0,10)});
+    store.set('looks_'+session.email,looks);toast('Look saved — find it in your dashboard ♥');};
+  document.getElementById('try-home').onclick=()=>{
+    if(homeTry.includes(f.id)){toast(f.name+' is already in your home try-on box');return;}
+    if(homeTry.length>=5){toast('Home try-on box holds 5 frames maximum');return;}
+    homeTry.push(f.id);saveAll();toast(f.name+' added to home try-on box ('+homeTry.length+'/5)');};
+  renderFrame();apply();
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

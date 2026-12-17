@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cart & checkout — ClearFrame</title><meta name="description" content="Review your ClearFrame order, apply a promo code and check out securely.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap">
+<div class="pagehead"><span class="eyebrow">Your order</span><h1>Cart &amp; checkout</h1></div>
+<div id="checkout-root"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const root=document.getElementById('checkout-root');
+  let promo=store.get('promo',null);
+  function totals(){
+    const sub=cart.reduce((a,i)=>a+i.price*i.qty,0);
+    const discount=promo==='CLEAR15'?sub*0.15:promo==='STUDENT10'?sub*0.10:0;
+    const delivery=sub===0?0:(sub-discount>=120?0:6);
+    return {sub,discount,delivery,total:sub-discount+delivery};
+  }
+  function render(){
+    if(!cart.length){
+      root.innerHTML='<div class="empty"><div class="big">👓</div><h2>Your cart is empty</h2><p>Thirty frames are waiting to meet your face.</p><br><a class="btn" href="shop.html">Shop frames</a> <a class="btn ghost" href="tryon.html">Virtual try-on</a></div>';
+      return;
+    }
+    const t=totals();
+    root.innerHTML=`
+    <div class="cart-layout"><div>
+      ${cart.map((i,idx)=>{const f=frameById(i.id);return `<div class="cartitem">
+        <div class="thumb">${frameSVG(f,i.color)}</div>
+        <div style="flex:1"><h3>${i.name} <span class="meta">· ${i.shape} · ${i.color}</span></h3>
+        <p class="meta">${i.lens}</p><p class="meta">Rx: ${i.rx}</p>
+        <div style="display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap">
+          <span class="qty"><button data-dec="${idx}" aria-label="Decrease quantity">−</button><b>${i.qty}</b><button data-inc="${idx}" aria-label="Increase quantity">+</button></span>
+          <button class="linkbtn" data-remove="${idx}">Remove</button>
+          <a class="linkbtn" href="product.html?id=${i.id}">Edit lenses</a>
+          <span style="flex:1"></span><b>${money(i.price*i.qty)}</b>
+        </div></div></div>`}).join('')}
+      <div class="panel"><h3 style="margin-bottom:12px">Promo code</h3>
+      <div style="display:flex;gap:10px"><input type="text" id="promo-input" placeholder="Try CLEAR15" value="${promo||''}"><button class="btn teal" id="promo-apply">Apply</button></div>
+      <p class="meta" id="promo-msg" style="margin-top:8px">${promo?'✓ '+promo+' applied':''}</p></div>
+    </div>
+    <div class="panel"><h3 style="margin-bottom:14px">Order summary</h3>
+      <div class="summary" style="margin:0 0 18px">
+        <div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+        ${t.discount?'<div class="row"><span>Promo discount</span><span style="color:var(--good)">−'+money(t.discount)+'</span></div>':''}
+        <div class="row"><span>Delivery</span><span>${t.delivery===0?'Free':money(t.delivery)}</span></div>
+        <div class="row total"><span>Total</span><span>${money(t.total)}</span></div>
+        <div class="row"><span class="meta">ClearPoints you will earn</span><span class="meta">${Math.floor(t.total)} pts</span></div>
+      </div>
+      <form id="pay-form" novalidate>
+        <div class="field"><label for="c-name">Full name</label><input id="c-name" type="text" placeholder="Your name"><p class="err">Please enter your name.</p></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" placeholder="you@example.com"><p class="err">Enter a valid email for your receipt.</p></div>
+        <div class="field"><label for="c-addr">Delivery address</label><input id="c-addr" type="text" placeholder="House, road, area, city"><p class="err">Please enter your delivery address.</p></div>
+        <div class="field"><label for="c-phone">Mobile</label><input id="c-phone" type="tel" placeholder="+880 1XXX-XXXXXX"><p class="err">Enter a valid mobile number.</p></div>
+        <div class="field"><label for="c-method">Payment method</label>
+          <select id="c-method"><option value="card">Card</option><option value="bkash">bKash</option><option value="cod">Cash on delivery</option></select></div>
+        <div id="card-fields">
+          <div class="field"><label for="c-card">Card number</label><input id="c-card" type="text" inputmode="numeric" placeholder="4242 4242 4242 4242"><p class="err">Enter the 16-digit card number.</p></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="field"><label for="c-exp">Expiry</label><input id="c-exp" type="text" placeholder="MM/YY"><p class="err">Use MM/YY.</p></div>
+            <div class="field"><label for="c-cvc">CVC</label><input id="c-cvc" type="text" inputmode="numeric" placeholder="123"><p class="err">3 digits.</p></div>
+          </div>
+        </div>
+        <button class="btn" type="submit" style="width:100%">Place order · ${money(t.total)}</button>
+        <p class="meta" style="text-align:center;margin-top:12px">🔒 Secure checkout · 30-day home trial · Free returns</p>
+      </form>
+    </div></div>`;
+    bind();
+  }
+  function bind(){
+    root.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;saveAll();render();});
+    root.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dec;cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1);saveAll();render();});
+    root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const i=+b.dataset.remove;toast(cart[i].name+' removed');cart.splice(i,1);saveAll();render();});
+    document.getElementById('promo-apply').onclick=()=>{
+      const v=document.getElementById('promo-input').value.trim().toUpperCase();
+      const msg=document.getElementById('promo-msg');
+      if(v==='CLEAR15'||v==='STUDENT10'){promo=v;store.set('promo',promo);toast('Promo '+v+' applied 🎉');render();}
+      else{msg.textContent='That code is not valid. Hint: CLEAR15 gives 15% off.';msg.style.color='var(--bad)';}
+    };
+    const method=document.getElementById('c-method');
+    method.onchange=()=>{document.getElementById('card-fields').style.display=method.value==='card'?'block':'none';};
+    const card=document.getElementById('c-card');
+    card.addEventListener('input',()=>{card.value=card.value.replace(/[^0-9]/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim();});
+    const exp=document.getElementById('c-exp');
+    exp.addEventListener('input',()=>{let v=exp.value.replace(/[^0-9]/g,'').slice(0,4);exp.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v;});
+    if(session){document.getElementById('c-name').value=session.name;document.getElementById('c-email').value=session.email;}
+    document.getElementById('pay-form').onsubmit=e=>{
+      e.preventDefault();
+      const name=document.getElementById('c-name'),email=document.getElementById('c-email'),
+            addr=document.getElementById('c-addr'),phone=document.getElementById('c-phone');
+      let ok=true;
+      ok=fieldError(name,name.value.trim().length<2)&&ok;
+      ok=fieldError(email,!validEmail(email.value))&&ok;
+      ok=fieldError(addr,addr.value.trim().length<8)&&ok;
+      ok=fieldError(phone,phone.value.replace(/[^0-9]/g,'').length<10)&&ok;
+      if(method.value==='card'){
+        ok=fieldError(card,card.value.replace(/ /g,'').length!==16)&&ok;
+        ok=fieldError(exp,!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp.value))&&ok;
+        const cvc=document.getElementById('c-cvc');
+        ok=fieldError(cvc,cvc.value.replace(/[^0-9]/g,'').length!==3)&&ok;
+      }
+      if(!ok){toast('Please check the highlighted fields');return;}
+      const t=totals();
+      const order={id:'CF-'+Math.floor(100000+Math.random()*900000),date:new Date().toISOString().slice(0,10),
+        items:cart.map(i=>({...i})),total:t.total,status:1,method:method.value,name:name.value.trim(),addr:addr.value.trim()};
+      const key='orders_'+email.value.trim().toLowerCase();
+      const orders=store.get(key,[]);orders.unshift(order);store.set(key,orders);
+      const ptsKey='points_'+email.value.trim().toLowerCase();
+      store.set(ptsKey,store.get(ptsKey,0)+Math.floor(t.total));
+      cart=[];promo=null;store.set('promo',null);saveAll();
+      root.innerHTML='<div class="empty"><div class="big">🎉</div><h2>Order confirmed, '+order.name.split(' ')[0]+'!</h2>'
+        +'<p>Order <b>'+order.id+'</b> · '+money(order.total)+' · confirmation sent to '+email.value+'</p>'
+        +'<p style="margin-top:8px">Our lab starts on your lenses tomorrow. Delivery in 3–5 working days to:<br><b>'+order.addr+'</b></p>'
+        +'<ul class="timeline" style="text-align:left;max-width:340px;margin:24px auto"><li class="done">Order placed</li><li>Lenses being made</li><li>Quality check &amp; dispatch</li><li>Out for delivery</li><li>30-day home trial begins</li></ul>'
+        +'<a class="btn" href="dashboard.html">Track in my account</a> <a class="btn ghost" href="shop.html">Keep shopping</a></div>';
+      window.scrollTo({top:0,behavior:'smooth'});
+    };
+  }
+  render();
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

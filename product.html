@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame details — ClearFrame</title><meta name="description" content="Customise your ClearFrame frame: colour, lens type, thickness, coatings and prescription.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap"><div id="pdp"></div>
+<section class="block"><div class="sec-head"><div><span class="eyebrow">Keep looking</span><h2>You may also like</h2></div></div>
+<div class="grid" id="related"></div></section></main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const id=new URLSearchParams(location.search).get('id')||'meridian';
+  const f=frameById(id)||FRAMES[0];
+  document.title=f.name+' '+f.shape+' — ClearFrame';
+  let color=f.colors[0], lensType='single', lensIndex='1.50', coatings=new Set(), view='frame';
+  const rx={sphR:'',cylR:'',axisR:'',sphL:'',cylL:'',axisL:'',pd:''};
+  const el=document.getElementById('pdp');
+  function total(){let t=f.price;
+    t+=LENS_TYPES.find(l=>l.id===lensType).price;
+    t+=LENS_INDEX.find(l=>l.id===lensIndex).price;
+    coatings.forEach(c=>t+=COATINGS.find(x=>x.id===c).price);
+    return t;}
+  function optHTML(group,items,current){return items.map(i=>'<div class="opt '+(current===i.id?'on':'')+'" data-opt="'+group+':'+i.id+'" role="button" tabindex="0"><div><b>'+i.name+'</b><small>'+i.desc+'</small></div><span class="amt">'+(i.price===0?'Included':(i.price>0?'+':'−')+money(Math.abs(i.price)))+'</span></div>').join('');}
+  function render(){
+    el.innerHTML=`
+    <div class="pdp">
+    <div class="gallery">
+      <div class="main" id="gal-main">${view==='frame'?frameSVG(f,color):'<img src="images/'+f.img+'" alt="'+f.name+' worn by a model">'}</div>
+      <div class="thumbs">
+        <button data-view="frame" class="${view==='frame'?'on':''}">Frame front</button>
+        <button data-view="photo" class="${view==='photo'?'on':''}">On a face</button>
+        <a class="btn ghost" style="flex:1;text-align:center" href="tryon.html?id=${f.id}">◉ Try on me</a>
+      </div>
+      <div class="measure">
+        <div><b>${f.lens}mm</b><span>Lens width</span></div>
+        <div><b>${f.bridge}mm</b><span>Bridge</span></div>
+        <div><b>${f.temple}mm</b><span>Temple length</span></div>
+        <div><b>${f.width}mm</b><span>Total width</span></div>
+      </div>
+      <div class="panel"><h3 style="margin-bottom:10px">Fit &amp; materials</h3>
+      <p class="meta">Best for <b>${f.faces.join(', ')}</b> faces · ${f.material} frame · ${f.width<=134?'Narrow':f.width>=141?'Wide':'Medium'} fit (${f.width}mm). Spring hinges, adjustable nose pads${f.material==='Metal'||f.material==='Titanium'?'':' where fitted'}, includes hard case and microfibre cloth. 2-year warranty, 30-day home trial.</p>
+      <p class="meta" style="margin-top:10px">Not sure about your size? <a class="linkbtn" href="services.html#pd">Measure your PD</a> or <a class="linkbtn" href="finder.html">take the face-shape quiz</a>.</p></div>
+    </div>
+    <div>
+      <span class="eyebrow">${f.shape} · ${f.type} · ${f.material}</span>
+      <h1 style="font-size:2.7rem;margin:8px 0">${f.name}</h1>
+      <div><span class="stars">${stars(f.rating)}</span> <b>${f.rating}</b> <span class="meta">· ${f.reviews.toLocaleString()} verified reviews</span></div>
+      <p style="color:var(--muted);margin:14px 0">${f.desc}</p>
+      <div class="price" style="font-size:1.5rem"><s>${money(f.was)}</s>${money(f.price)} <span class="meta" style="font-size:.9rem">frame + standard lenses</span></div>
+
+      <div class="optgroup"><h4>1 · Colour — <span id="color-name">${color}</span></h4>
+      <div class="swatches">${f.colors.map(c=>'<button class="sw '+(c===color?'on':'')+'" style="background:'+COLORS[c]+';width:34px;height:34px" title="'+c+'" data-color="'+c+'" aria-label="'+c+'"></button>').join('')}</div></div>
+
+      <div class="optgroup"><h4>2 · Lens type</h4><div id="lens-types">${optHTML('type',LENS_TYPES,lensType)}</div></div>
+      <div class="optgroup"><h4>3 · Lens thickness</h4><div id="lens-index">${optHTML('index',LENS_INDEX,lensIndex)}</div></div>
+      <div class="optgroup"><h4>4 · Coatings &amp; extras</h4>
+      ${COATINGS.map(c=>'<div class="opt '+(coatings.has(c.id)?'on':'')+'" data-coat="'+c.id+'" role="button" tabindex="0"><div><b>'+(coatings.has(c.id)?'✓ ':'')+c.name+'</b><small>'+c.desc+'</small></div><span class="amt">+'+money(c.price)+'</span></div>').join('')}</div>
+
+      <div class="optgroup" id="rx-box"><h4>5 · Your prescription</h4>
+      <p class="meta" style="margin-bottom:12px">Copy the numbers from your prescription card, or leave blank and send a photo after checkout. <a class="linkbtn" href="services.html#eyetest">Need a fresh eye test?</a></p>
+      <div class="rx-grid">
+        ${[['sphR','Right SPH'],['cylR','Right CYL'],['axisR','Right AXIS'],['sphL','Left SPH'],['cylL','Left CYL'],['axisL','Left AXIS'],['pd','PD (mm)']].map(([k,l])=>'<div><label>'+l+'</label><input type="text" inputmode="decimal" data-rx="'+k+'" value="'+rx[k]+'" placeholder="'+(k==='pd'?'63':k.startsWith('axis')?'90':'-1.25')+'"></div>').join('')}
+        <div><label>Save to account</label><button class="btn ghost small" id="save-rx" style="width:100%">Save prescription</button></div>
+      </div>
+      <p class="meta" id="rx-msg" style="margin-top:8px"></p></div>
+
+      <div class="summary" id="sum"></div>
+      <div class="stickybar"><div><b id="sticky-total"></b><br><span class="meta">Free delivery · 30-day trial</span></div>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="add-hometry">Home try-on</button>
+      <button class="btn" id="add-cart">Add to cart</button></div>
+      <p class="meta" style="margin-top:12px">🚚 Order in the next <b id="cutoff"></b> for dispatch tomorrow · Made in our Dhaka lab in 3–5 working days</p>
+    </div></div>`;
+    bind();
+    updateSummary();
+  }
+  function updateSummary(){
+    const lt=LENS_TYPES.find(l=>l.id===lensType), li=LENS_INDEX.find(l=>l.id===lensIndex);
+    let rows='<div class="row"><span>'+f.name+' frame ('+color+')</span><b>'+money(f.price)+'</b></div>';
+    rows+='<div class="row"><span>'+lt.name+' lenses</span><span>'+(lt.price===0?'Included':(lt.price>0?'+':'−')+money(Math.abs(lt.price)))+'</span></div>';
+    rows+='<div class="row"><span>'+li.name+'</span><span>'+(li.price===0?'Included':'+'+money(li.price))+'</span></div>';
+    coatings.forEach(c=>{const x=COATINGS.find(y=>y.id===c);rows+='<div class="row"><span>'+x.name+'</span><span>+'+money(x.price)+'</span></div>';});
+    rows+='<div class="row total"><span>Total</span><span>'+money(total())+'</span></div>';
+    rows+='<div class="row"><span class="meta">or 4 interest-free payments of</span><span class="meta">'+money(total()/4)+'</span></div>';
+    document.getElementById('sum').innerHTML=rows;
+    document.getElementById('sticky-total').textContent=money(total());
+    const now=new Date(), cut=new Date(now);cut.setHours(20,0,0,0);if(now>cut)cut.setDate(cut.getDate()+1);
+    const mins=Math.floor((cut-now)/60000);
+    document.getElementById('cutoff').textContent=Math.floor(mins/60)+'h '+(mins%60)+'m';
+  }
+  function readRx(){$$('[data-rx]').forEach(i=>rx[i.dataset.rx]=i.value.trim());return rx;}
+  function validRx(){
+    readRx();
+    if(lensType==='nonrx')return true;
+    const filled=['sphR','sphL'].filter(k=>rx[k]!=='');
+    if(filled.length===0)return true; /* send later */
+    for(const k of ['sphR','sphL','cylR','cylL']){if(rx[k]!==''&&isNaN(parseFloat(rx[k])))return k;}
+    for(const k of ['axisR','axisL']){if(rx[k]!==''&&(isNaN(+rx[k])||+rx[k]<0||+rx[k]>180))return k;}
+    if(rx.pd!==''&&(isNaN(+rx.pd)||+rx.pd<50||+rx.pd>80))return 'pd';
+    return true;
+  }
+  function bind(){
+    $$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render();});
+    $$('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;render();});
+    $$('[data-opt]').forEach(o=>o.onclick=()=>{const[g,v]=o.dataset.opt.split(':');if(g==='type')lensType=v;else lensIndex=v;render();});
+    $$('[data-coat]').forEach(o=>o.onclick=()=>{const c=o.dataset.coat;coatings.has(c)?coatings.delete(c):coatings.add(c);render();});
+    $$('[data-rx]').forEach(i=>i.oninput=()=>rx[i.dataset.rx]=i.value);
+    document.getElementById('save-rx').onclick=()=>{
+      if(!requireLogin('product.html?id='+f.id))return;
+      const v=validRx();const msg=document.getElementById('rx-msg');
+      if(v!==true){msg.textContent='Please check the '+v.toUpperCase()+' value — SPH/CYL like -1.25, AXIS 0–180, PD 50–80mm.';msg.style.color='var(--bad)';return;}
+      const list=store.get('prescriptions_'+session.email,[]);
+      list.unshift({date:new Date().toISOString().slice(0,10),...rx});store.set('prescriptions_'+session.email,list);
+      msg.textContent='✓ Prescription saved to your account.';msg.style.color='var(--good)';toast('Prescription saved');
+    };
+    document.getElementById('add-hometry').onclick=()=>{
+      if(homeTry.includes(f.id)){toast(f.name+' is already in your home try-on box');return;}
+      if(homeTry.length>=5){toast('Your home try-on box holds 5 frames — remove one first');return;}
+      homeTry.push(f.id);saveAll();toast(f.name+' added to home try-on box ('+homeTry.length+'/5)');
+    };
+    document.getElementById('add-cart').onclick=()=>{
+      const v=validRx();
+      if(v!==true){toast('Please check your prescription values (AXIS 0–180, PD 50–80mm)');document.getElementById('rx-box').scrollIntoView({behavior:'smooth'});return;}
+      const lt=LENS_TYPES.find(l=>l.id===lensType), li=LENS_INDEX.find(l=>l.id===lensIndex);
+      const coatNames=[...coatings].map(c=>COATINGS.find(x=>x.id===c).name);
+      const key=[f.id,color,lensType,lensIndex,[...coatings].sort().join('+')].join('|');
+      const existing=cart.find(i=>i.key===key);
+      const rxText=lensType==='nonrx'?'Non-prescription':(rx.sphR||rx.sphL)?('R SPH '+(rx.sphR||'—')+' CYL '+(rx.cylR||'—')+' AX '+(rx.axisR||'—')+' · L SPH '+(rx.sphL||'—')+' CYL '+(rx.cylL||'—')+' AX '+(rx.axisL||'—')+(rx.pd?' · PD '+rx.pd+'mm':'')):'Prescription to send after checkout';
+      if(existing)existing.qty++;
+      else cart.push({key,id:f.id,name:f.name,shape:f.shape,color,lens:lt.name+' · '+li.name+(coatNames.length?' · '+coatNames.join(', '):''),rx:rxText,price:total(),qty:1});
+      saveAll();toast(f.name+' ('+color+') added to cart — '+money(total()));
+      setTimeout(()=>{if(confirm(f.name+' is in your cart. Go to checkout now?'))location.href='checkout.html';},350);
+    };
+  }
+  render();
+  const rel=FRAMES.filter(x=>x.id!==f.id&&(x.shape===f.shape||x.type===f.type)).slice(0,4);
+  document.getElementById('related').innerHTML=rel.map(cardHTML).join('');
+  bindCards();
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

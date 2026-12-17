@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — ClearFrame</title><meta name="description" content="Answers about ClearFrame prescriptions, home trial, delivery, returns, warranty and ClearPoints.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap" style="max-width:880px">
+<div class="pagehead"><span class="eyebrow">Good questions</span><h1>Frequently asked questions</h1></div>
+<div class="toolbar" style="margin:24px 0"><input type="text" id="faq-search" class="grow" placeholder="Search questions…"></div>
+<div id="faq-list" style="margin-bottom:56px"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const FAQS=[
+  ['How does the 30-day home trial work?','Wear your glasses everywhere for 30 days. If anything is not right — fit, style, even the colour — return them free for a full refund or exchange. Prescription lenses are included in the trial, no restocking fees.'],
+  ['What do I need to order prescription glasses?','Your prescription numbers (SPH, CYL, AXIS for each eye) and your pupillary distance (PD). Type them on the product page, send a photo after checkout, or book a free eye test in any store and we will measure everything.'],
+  ['How do I measure my PD at home?','Stand 20cm from a mirror, hold a ruler across your brow and read the distance between the centres of your pupils. Most adults are 58–68mm. Our PD guide on the services page walks you through it, and you can save the result to your account.'],
+  ['How long does delivery take?','Lenses are made in our Dhaka lab in 3–5 working days, then delivered nationwide in 1–2 days. Delivery is free on orders over $120, otherwise $6.'],
+  ['What is the home try-on box?','Choose up to 5 frames and we post them to you free for 7 days with a prepaid return envelope. A refundable $20 hold is placed on your card and released when the box comes back.'],
+  ['Which lens thickness should I choose?','Up to ±2.00 standard 1.50 is fine. For ±2.00 to ±4.00 choose thin 1.61, ±4.00 to ±6.00 extra-thin 1.67, and above ±6.00 ultra-thin 1.74. The product page shows the price difference before you commit.'],
+  ['Are blue-light lenses worth it?','They soften harsh screen glare and many customers find long screen days more comfortable. They are a $30 upgrade and can be combined with anti-reflective coating.'],
+  ['Can I put new lenses in my existing frames?','Yes — our reglazing service fits new prescription lenses into frames you already own, from $45, ready in 3–5 days. Book it on the services page.'],
+  ['What does the warranty cover?','Two years on frames and coatings against manufacturing faults: hinge failures, coating peeling, frame defects. Accidental damage is covered at 50% off replacement parts for members.'],
+  ['How do ClearPoints work?','Earn 1 point per $1 spent (double on sunglasses), 100 bonus points when you join, and 200 for donating old frames. 500 points earns any frame free. Points live in your dashboard.'],
+  ['Can I return sunglasses too?','Absolutely — sunglasses get the same 30-day home trial and free returns as optical frames.'],
+  ['Do you offer student discounts?','Yes, 10% off with code STUDENT10. Bring your student ID if you collect in store.']];
+  const list=document.getElementById('faq-list');
+  function render(term=''){
+    const items=FAQS.filter(([q,a])=>(q+' '+a).toLowerCase().includes(term.toLowerCase()));
+    list.innerHTML=items.length?items.map(([q,a])=>'<div class="faq-item"><button>'+q+'<span>＋</span></button><div class="ans">'+a+'</div></div>').join('')
+      :'<div class="empty"><div class="big">🔍</div><h3>No matching questions</h3><p>Try another word, or <a class="linkbtn" href="contact.html">ask us directly</a>.</p></div>';
+    list.querySelectorAll('.faq-item button').forEach(b=>b.onclick=()=>{
+      const item=b.parentElement,open=item.classList.contains('open');
+      list.querySelectorAll('.faq-item').forEach(i=>{i.classList.remove('open');i.querySelector('span').textContent='＋';});
+      if(!open){item.classList.add('open');b.querySelector('span').textContent='−';}});
+  }
+  document.getElementById('faq-search').addEventListener('input',e=>render(e.target.value));
+  render();
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eye tests, stores & services — ClearFrame</title><meta name="description" content="Book a free eye test, order a home try-on box, measure your PD and find a ClearFrame store.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap">
+<div class="pagehead"><span class="eyebrow">Services</span><h1>Eye tests, stores &amp; care</h1>
+<p>Free comprehensive eye tests with every frame purchase, same-week repairs, and a home try-on box posted to your door.</p></div>
+
+<section class="block" id="eyetest"><div class="split">
+<img src="images/3762806.jpg" alt="Customer wearing ClearFrame glasses during an eye test consultation">
+<div class="panel"><h2 style="margin-bottom:6px">Book a free eye test</h2>
+<p class="meta" style="margin-bottom:18px">30 minutes with a registered optometrist, including retinal photo. Worth $35 — free with any frame, no obligation.</p>
+<form id="test-form" novalidate>
+<div class="field"><label for="t-store">Store</label><select id="t-store"></select></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="field"><label for="t-date">Date</label><input type="date" id="t-date"><p class="err">Pick a date from tomorrow onwards.</p></div>
+<div class="field"><label for="t-time">Time</label><select id="t-time"><option>10:30</option><option>12:00</option><option>14:00</option><option>15:30</option><option>17:00</option><option>18:30</option><option>19:30</option></select></div></div>
+<div class="field"><label for="t-name">Your name</label><input type="text" id="t-name" placeholder="Full name"><p class="err">Please tell us your name.</p></div>
+<div class="field"><label for="t-phone">Mobile number</label><input type="tel" id="t-phone" placeholder="+880 1XXX-XXXXXX"><p class="err">Enter a valid mobile number.</p></div>
+<button class="btn" type="submit" style="width:100%">Confirm booking</button>
+<p class="meta" id="test-msg" style="margin-top:10px"></p>
+</form></div></div></section>
+
+<section class="block" id="hometry"><div class="band">
+<div><span class="eyebrow" style="color:var(--amber)">Home try-on box</span><h2>5 frames, 7 days, zero cost</h2>
+<p id="hometry-status">Pick up to 5 frames anywhere on the site with the “Home try-on” button. We post them free; you keep the ones you love and return the rest in the prepaid envelope. A refundable $20 hold applies.</p></div>
+<div>
+<div id="hometry-list" style="display:grid;gap:10px;margin-bottom:16px"></div>
+<button class="btn" id="hometry-order">Order my try-on box</button>
+<a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="shop.html">Browse frames</a>
+</div></div></section>
+
+<section class="block" id="pd"><div class="split">
+<div><span class="eyebrow">Measure at home</span><h2 style="font-size:2rem;margin:10px 0">Find your pupillary distance (PD)</h2>
+<p style="color:var(--muted)">Your PD is the distance between your pupils in millimetres — we need it to centre your lenses. Stand 20cm from a mirror, hold a ruler across your brow, and read the distance between pupil centres. Most adults measure 58–68mm. Drag the slider to preview:</p>
+<div class="ruler"><div class="pdmark"><i id="pd-left" style="left:20%"></i><i id="pd-right" style="left:80%"></i></div>
+<div class="ticks"><span>50</span><span>55</span><span>60</span><span>65</span><span>70</span><span>75</span><span>80mm</span></div></div>
+<div class="slider-row" style="margin-top:18px"><span>Your PD</span><input type="range" id="pd-slider" min="50" max="80" value="63"><b id="pd-value">63mm</b></div>
+<p class="meta" id="pd-note"></p>
+<button class="btn teal" id="pd-save" style="margin-top:14px">Save PD to my account</button></div>
+<img src="images/220453.jpg" alt="Man wearing ClearFrame Meridian glasses, front view">
+</div></section>
+
+<section class="block"><div class="sec-head"><div><span class="eyebrow">Lens guide</span><h2>Which lens thickness do you need?</h2></div></div>
+<table class="table"><tr><th>Prescription strength</th><th>Recommended index</th><th>Edge thickness</th><th>Upgrade</th></tr>
+<tr><td>Up to ±2.00</td><td>Standard 1.50</td><td>~4.2mm</td><td>Included</td></tr>
+<tr><td>±2.00 to ±4.00</td><td>Thin 1.61</td><td>~3.4mm</td><td>+$35</td></tr>
+<tr><td>±4.00 to ±6.00</td><td>Extra-thin 1.67</td><td>~2.9mm</td><td>+$65</td></tr>
+<tr><td>Above ±6.00</td><td>Ultra-thin 1.74</td><td>~2.4mm</td><td>+$110</td></tr></table>
+<p class="meta" style="margin-top:12px">Every lens includes UV400 protection, anti-scratch hard coat options and our 2-year coating warranty.</p></section>
+
+<section class="block" id="repairs"><div class="grid3">
+<div class="step"><div class="num">🔧</div><h3>Repairs &amp; adjustments</h3><p class="meta">Loose hinge, bent temple, new nose pads — free adjustments for life in any store, most repairs done same day.</p><br><button class="btn ghost small" data-service="Repair / adjustment">Book a repair</button></div>
+<div class="step"><div class="num">🔄</div><h3>Reglazing</h3><p class="meta">Love your current frames? We fit new prescription lenses into them from $45, ready in 3–5 days.</p><br><button class="btn ghost small" data-service="Reglazing">Book reglazing</button></div>
+<div class="step"><div class="num">🧒</div><h3>Kids &amp; teens</h3><p class="meta">Flexible, unbreakable frames for ages 4–16 with a free second pair of lenses when prescriptions change.</p><br><button class="btn ghost small" data-service="Kids fitting">Book a kids fitting</button></div>
+</div></section>
+
+<section class="block" id="stores"><div class="sec-head"><div><span class="eyebrow">Visit us</span><h2>ClearFrame stores</h2></div></div>
+<div class="grid3" id="store-grid"></div></section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('t-store').innerHTML=STORES.map(s=>'<option>'+s.name+'</option>').join('');
+  const dateEl=document.getElementById('t-date');
+  const tomorrow=new Date(Date.now()+864e5);dateEl.min=tomorrow.toISOString().slice(0,10);
+  dateEl.value=tomorrow.toISOString().slice(0,10);
+  if(session){document.getElementById('t-name').value=session.name;}
+  document.getElementById('test-form').onsubmit=e=>{
+    e.preventDefault();
+    const name=document.getElementById('t-name'),phone=document.getElementById('t-phone');
+    let ok=true;
+    ok=fieldError(name,name.value.trim().length<2)&&ok;
+    ok=fieldError(phone,phone.value.replace(/[^0-9]/g,'').length<10)&&ok;
+    ok=fieldError(dateEl,!dateEl.value||dateEl.value<dateEl.min)&&ok;
+    if(!ok)return;
+    const booking={kind:'Eye test',store:document.getElementById('t-store').value,date:dateEl.value,time:document.getElementById('t-time').value,name:name.value.trim(),phone:phone.value.trim()};
+    const key='appointments_'+(session?session.email:'guest');
+    const list=store.get(key,[]);list.unshift(booking);store.set(key,list);
+    document.getElementById('test-msg').innerHTML='✓ Booked! <b>'+booking.store+'</b> on <b>'+booking.date+'</b> at <b>'+booking.time+'</b>. We will text '+booking.phone+' a reminder the day before.';
+    toast('Eye test booked for '+booking.date+' at '+booking.time);
+  };
+  function renderHomeTry(){
+    const list=document.getElementById('hometry-list');
+    if(!homeTry.length){list.innerHTML='<p style="color:#bcd8d1">Your box is empty — add frames with the “Home try-on” button on any product.</p>';return;}
+    list.innerHTML=homeTry.map(id=>{const f=frameById(id);return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px"><span><b>'+f.name+'</b> · '+f.shape+'</span><button class="linkbtn" style="color:var(--amber)" data-remove-ht="'+id+'">Remove</button></div>'}).join('')
+      +'<p style="color:#bcd8d1">'+homeTry.length+'/5 frames selected</p>';
+    list.querySelectorAll('[data-remove-ht]').forEach(b=>b.onclick=()=>{homeTry=homeTry.filter(x=>x!==b.dataset.removeHt);saveAll();renderHomeTry();});
+  }
+  renderHomeTry();
+  document.getElementById('hometry-order').onclick=()=>{
+    if(!homeTry.length){toast('Add at least one frame to your try-on box first');return;}
+    if(!requireLogin('services.html#hometry'))return;
+    const orders=store.get('hometry_orders_'+session.email,[]);
+    orders.unshift({date:new Date().toISOString().slice(0,10),frames:[...homeTry],status:'Preparing your box'});
+    store.set('hometry_orders_'+session.email,orders);
+    homeTry=[];saveAll();renderHomeTry();
+    toast('Try-on box ordered — arriving in 2–3 days 📦');
+    document.getElementById('hometry-status').textContent='Your box is on its way! Track it any time in your dashboard under Home try-on.';
+  };
+  const slider=document.getElementById('pd-slider');
+  function pdUpdate(){
+    const v=+slider.value;
+    document.getElementById('pd-value').textContent=v+'mm';
+    const pct=(v-50)/30*100, half=pct/2;
+    document.getElementById('pd-left').style.left=(50-half)+'%';
+    document.getElementById('pd-right').style.left=(50+half)+'%';
+    document.getElementById('pd-note').textContent=v<58?'Narrower than average — narrow and medium frames will centre best.':v>68?'Wider than average — look at our wide-fit frames (141mm+).':'Right in the average range — nearly every frame will centre perfectly.';
+  }
+  slider.addEventListener('input',pdUpdate);pdUpdate();
+  document.getElementById('pd-save').onclick=()=>{
+    if(!requireLogin('services.html#pd'))return;
+    store.set('pd_'+session.email,+slider.value);toast('PD of '+slider.value+'mm saved to your account');};
+  document.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>{
+    document.getElementById('eyetest').scrollIntoView({behavior:'smooth'});
+    toast('Choose a store and time above for: '+b.dataset.service);});
+  document.getElementById('store-grid').innerHTML=STORES.map(s=>'<div class="review"><h3 style="margin-bottom:8px">'+s.name+'</h3><p class="meta">📍 '+s.addr+'<br>🕐 '+s.hours+'<br>📞 <a class="linkbtn" href="tel:'+s.phone.replace(/[^+0-9]/g,'')+'">'+s.phone+'</a></p><br><button class="btn ghost small" data-book-store="'+s.name+'">Book eye test here</button></div>').join('');
+  document.querySelectorAll('[data-book-store]').forEach(b=>b.onclick=()=>{
+    document.getElementById('t-store').value=b.dataset.bookStore;
+    document.getElementById('eyetest').scrollIntoView({behavior:'smooth'});});
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>

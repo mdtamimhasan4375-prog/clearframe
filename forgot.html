@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset password — ClearFrame</title><meta name="description" content="Reset your ClearFrame account password.">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar">Free standard lenses with every frame · <b>15% off</b> with code <b>CLEAR15</b> · 30-day home trial, free returns</div>
+<header class="site"><div class="nav">
+<a class="logo" href="index.html"><span class="mark">◉</span>ClearFrame</a>
+<button class="iconbtn burger" aria-label="Menu">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="shop.html">Shop frames</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html">Eye tests & stores</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></nav>
+<div class="navtools">
+<button class="iconbtn" data-theme-toggle>☾ Dark</button>
+<a class="iconbtn" href="dashboard.html?tab=wishlist" aria-label="Wishlist">♥<span class="badge" data-wish-count style="display:none">0</span></a>
+<a class="iconbtn" href="checkout.html" aria-label="Cart">🛒<span class="badge" data-cart-count style="display:none">0</span></a>
+<a class="iconbtn" href="dashboard.html" data-account-label>Sign in</a>
+</div></div></header>
+
+<main class="wrap"><div class="auth panel">
+<span class="eyebrow">Account help</span><h1 style="font-size:2.1rem;margin:8px 0 6px">Forgot your password?</h1>
+<p class="meta" style="margin-bottom:20px">Enter your account email and choose a new password. We will verify the account exists first.</p>
+<form id="forgot-form" novalidate>
+<div class="field"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="you@example.com"><p class="err">Enter a valid email.</p></div>
+<div class="field"><label for="f-pass">New password</label><input id="f-pass" type="password" placeholder="At least 8 characters"><p class="err">Use at least 8 characters.</p></div>
+<div class="field"><label for="f-pass2">Confirm new password</label><input id="f-pass2" type="password" placeholder="Repeat password"><p class="err">Passwords do not match.</p></div>
+<p class="meta" id="forgot-msg" style="margin-bottom:12px"></p>
+<button class="btn" type="submit" style="width:100%">Set new password</button>
+</form>
+<p class="meta" style="text-align:center;margin-top:16px">Remembered it? <a class="linkbtn" href="login.html">Sign in</a></p>
+</div></main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('forgot-form').onsubmit=async e=>{
+    e.preventDefault();
+    const email=document.getElementById('f-email'),pass=document.getElementById('f-pass'),
+          pass2=document.getElementById('f-pass2'),msg=document.getElementById('forgot-msg');
+    let ok=true;
+    ok=fieldError(email,!validEmail(email.value))&&ok;
+    ok=fieldError(pass,pass.value.length<8)&&ok;
+    ok=fieldError(pass2,pass2.value!==pass.value)&&ok;
+    if(!ok)return;
+    const list=users();const user=list.find(u=>u.email===email.value.trim().toLowerCase());
+    if(!user){msg.textContent='No account found with that email.';msg.style.color='var(--bad)';return;}
+    user.salt=Math.random().toString(36).slice(2,10);
+    user.hash=await hashPw(pass.value,user.salt);
+    setUsers(list);
+    msg.textContent='✓ Password updated. Redirecting you to sign in…';msg.style.color='var(--good)';
+    toast('Password updated');
+    setTimeout(()=>location.href='login.html',900);
+  };
+});
+</script>
+<footer class="site"><div class="foot">
+<div><h4>ClearFrame</h4><p>Designer frames, honest prices, lenses made in our own lab. Founded 2019, worn by 240,000+ happy eyes.</p>
+<form class="news" id="newsletter-form"><input id="newsletter-email" type="email" placeholder="Email for 15% off" aria-label="Email address"><button class="btn small" type="submit">Join</button></form></div>
+<div><h4>Shop</h4><a href="shop.html?type=Optical">Optical frames</a><a href="shop.html?type=Sunglasses">Sunglasses</a><a href="tryon.html">Virtual try-on</a><a href="finder.html">Face-shape finder</a><a href="services.html#hometry">Home try-on box</a></div>
+<div><h4>Help</h4><a href="faq.html">FAQ</a><a href="services.html#eyetest">Book an eye test</a><a href="services.html#pd">Measure your PD</a><a href="contact.html">Contact us</a><a href="dashboard.html">My account</a></div>
+<div><h4>Company</h4><a href="about.html">Our story</a><a href="services.html#stores">Stores</a><a href="about.html#lab">Our lens lab</a><a href="about.html#sustainability">Sustainability</a></div>
+</div><div class="footbar">© 2026 ClearFrame Eyewear Ltd. · Frames from $78 including standard prescription lenses · 2-year warranty on every pair</div></footer>
+<div class="comparebar" id="comparebar"><span id="compare-count"></span><button class="btn small" id="compare-open">Compare now</button><button class="linkbtn" id="compare-clear" style="color:#fff">Clear</button></div>
+<div class="modal-bg" id="compare-modal"><div class="modal"><h2 style="margin-bottom:16px">Compare frames</h2><div id="compare-body"></div><button class="btn ghost" style="margin-top:18px" onclick="document.getElementById('compare-modal').classList.remove('show')">Close</button></div></div>
+<script src="app.js"></script>
+<script>
+const co=document.getElementById('compare-open'),cc=document.getElementById('compare-clear');
+if(co)co.onclick=()=>{const rows=[['Frame',f=>f.name],['Shape',f=>f.shape],['Type',f=>f.type],['Material',f=>f.material],['Width',f=>f.width+'mm'],['Lens / bridge / temple',f=>f.lens+' / '+f.bridge+' / '+f.temple+'mm'],['Rating',f=>f.rating+' ★ ('+f.reviews.toLocaleString()+')'],['Best for',f=>f.faces.join(', ')+' faces'],['Price',f=>money(f.price)+' incl. lenses']];
+document.getElementById('compare-body').innerHTML='<div style="display:grid;grid-template-columns:repeat('+compare.length+',1fr);gap:12px;margin-bottom:14px">'+compare.map(id=>{const f=frameById(id);return '<div>'+frameSVG(f,f.colors[0])+'<a class="btn small teal" style="width:100%;text-align:center" href="product.html?id='+f.id+'">Customise '+f.name+'</a></div>'}).join('')+'</div><table class="table">'+rows.map(r=>'<tr><th>'+r[0]+'</th>'+compare.map(id=>'<td>'+r[1](frameById(id))+'</td>').join('')+'</tr>').join('')+'</table>';
+document.getElementById('compare-modal').classList.add('show');};
+if(cc)cc.onclick=()=>{compare=[];saveAll();$$('[data-compare]').forEach(c=>c.checked=false);};
+document.getElementById('compare-modal').addEventListener('click',e=>{if(e.target.id==='compare-modal')e.target.classList.remove('show')});
+</script>
+</body></html>
